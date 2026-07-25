@@ -23,12 +23,29 @@ func _setup_game():
 	
 	# Start camera looking at the player spawn zone (Y=55)
 	camera.position = Vector2(960, 55 * 64)
+	camera.zoom = Vector2(1.0, 1.0)
 	
 	hud.setup(self)
 
 func _unhandled_input(event):
+	var MIN_ZOOM = Vector2(0.5, 0.5)
+	var MAX_ZOOM = Vector2(2.5, 2.5)
+	var ZOOM_SPEED = 0.1
+	
+	if event is InputEventMagnifyGesture:
+		# Pinch to zoom on touch screens
+		camera.zoom = (camera.zoom * event.factor).clamp(MIN_ZOOM, MAX_ZOOM)
+	
+	if event is InputEventPanGesture:
+		# Two finger pan gesture (often maps to scroll on trackpads)
+		camera.position += event.delta * 20.0 / camera.zoom.x
+		
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_RIGHT or (event.button_index == MOUSE_BUTTON_LEFT and Input.is_key_pressed(KEY_SPACE)):
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			camera.zoom = (camera.zoom + Vector2(ZOOM_SPEED, ZOOM_SPEED)).clamp(MIN_ZOOM, MAX_ZOOM)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera.zoom = (camera.zoom - Vector2(ZOOM_SPEED, ZOOM_SPEED)).clamp(MIN_ZOOM, MAX_ZOOM)
+		elif event.button_index == MOUSE_BUTTON_RIGHT or (event.button_index == MOUSE_BUTTON_LEFT and Input.is_key_pressed(KEY_SPACE)):
 			if active_spell != "":
 				active_spell = ""
 				hud.show_message("Spell cancelled.")

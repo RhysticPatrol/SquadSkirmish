@@ -35,14 +35,57 @@ func generate_map():
 		for y in range(grid_height):
 			grid_data[x].append(0)
 	
-	# Generate cover in middle 2/4ths (rows 15 to 44)
-	for x in range(grid_width):
-		for y in range(15, 45):
-			var roll = randf()
-			if roll < 0.01:
-				grid_data[x][y] = 2 # Full cover
-			elif roll < 0.03:
-				grid_data[x][y] = 1 # Half cover
+	# Define templates
+	var ruin_templates = [
+		[Vector2i(0,0), Vector2i(1,0), Vector2i(2,0), Vector2i(0,1), Vector2i(0,2)], # Large L-Shape
+		[Vector2i(0,0), Vector2i(1,0), Vector2i(2,0), Vector2i(3,0), Vector2i(0,1)], # Long L
+		[Vector2i(0,0), Vector2i(1,0), Vector2i(1,1), Vector2i(2,1)], # Zigzag
+		[Vector2i(0,0), Vector2i(1,0), Vector2i(2,0), Vector2i(0,1), Vector2i(2,1)] # U-Shape (open)
+	]
+	
+	var scatter_templates = [
+		[Vector2i(0,0), Vector2i(1,0)], # 2 crates
+		[Vector2i(0,0)], # 1 crate
+		[Vector2i(0,0), Vector2i(1,0), Vector2i(0,1), Vector2i(1,1)], # 4 crate pile
+		[Vector2i(0,0), Vector2i(1,0), Vector2i(2,0)] # 3 crate wall
+	]
+	
+	# Spawn 2-5 Large Ruins (Full Cover, type 2)
+	var num_ruins = randi() % 4 + 2
+	for i in range(num_ruins):
+		var template = ruin_templates[randi() % ruin_templates.size()]
+		var origin_x = randi() % (grid_width - 4)
+		var origin_y = randi() % 30 + 15 # between 15 and 44
+		
+		# Optionally rotate the template (simplified flip logic)
+		var flip_x = randf() > 0.5
+		var flip_y = randf() > 0.5
+		
+		for offset in template:
+			var dx = offset.x
+			var dy = offset.y
+			if flip_x: dx = -dx
+			if flip_y: dy = -dy
+			
+			var px = origin_x + dx
+			var py = origin_y + dy
+			if px >= 0 and px < grid_width and py >= 0 and py < grid_height:
+				grid_data[px][py] = 2
+
+	# Spawn 5-10 Small Scatters (Half Cover, type 1)
+	var num_scatters = randi() % 6 + 5
+	for i in range(num_scatters):
+		var template = scatter_templates[randi() % scatter_templates.size()]
+		var origin_x = randi() % (grid_width - 2)
+		var origin_y = randi() % 30 + 15 # between 15 and 44
+		
+		for offset in template:
+			var px = origin_x + offset.x
+			var py = origin_y + offset.y
+			if px >= 0 and px < grid_width and py >= 0 and py < grid_height:
+				# Don't overwrite full cover
+				if grid_data[px][py] == 0:
+					grid_data[px][py] = 1
 
 	# Ensure objective area is clear (14, 29) to (16, 31)
 	for x in range(14, 17):
