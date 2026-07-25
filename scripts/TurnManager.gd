@@ -5,12 +5,14 @@ signal round_changed(round_number)
 signal game_over(player_score, enemy_score)
 signal phase_changed(phase_name)
 
-enum Phase { MOVEMENT, ACTION }
+enum Phase { MOVEMENT, COMBAT }
 
 var current_round: int = 1
 var max_rounds: int = 10
 var current_team: Unit.Team = Unit.Team.PLAYER
 var current_phase: Phase = Phase.MOVEMENT
+
+var commander_action_used: bool = false
 
 var player_score: int = 0
 var enemy_score: int = 0
@@ -49,6 +51,7 @@ func start_game():
 func _start_round():
 	current_phase = Phase.MOVEMENT
 	current_team = Unit.Team.PLAYER
+	commander_action_used = false
 	
 	for unit in active_units:
 		unit.reset_turn()
@@ -80,7 +83,7 @@ func _has_valid_activations(team: Unit.Team) -> bool:
 		if u.team == team:
 			if current_phase == Phase.MOVEMENT and not u.has_moved:
 				return true
-			if current_phase == Phase.ACTION and not u.has_acted:
+			if current_phase == Phase.COMBAT and not u.has_acted:
 				return true
 	return false
 
@@ -88,15 +91,20 @@ func _all_done_with_phase() -> bool:
 	for u in active_units:
 		if current_phase == Phase.MOVEMENT and not u.has_moved:
 			return false
-		if current_phase == Phase.ACTION and not u.has_acted:
+		if current_phase == Phase.COMBAT and not u.has_acted:
 			return false
 	return true
 
 func _advance_phase():
 	if current_phase == Phase.MOVEMENT:
-		current_phase = Phase.ACTION
+		current_phase = Phase.COMBAT
 		current_team = Unit.Team.PLAYER
-		emit_signal("phase_changed", "ACTION")
+		emit_signal("phase_changed", "COMBAT")
+		
+		# Ensure units redraw to reflect state changes
+		for u in active_units:
+			u.queue_redraw()
+			
 		if not _has_valid_activations(current_team):
 			_switch_active_team()
 			return

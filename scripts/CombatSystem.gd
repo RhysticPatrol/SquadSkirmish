@@ -55,7 +55,12 @@ static func resolve_attack(attacker: Unit, defender: Unit, weapon: Dictionary) -
 				unsaved_wounds += 1
 		
 		if unsaved_wounds > 0:
-			var total_dmg = unsaved_wounds * weapon["dmg"]
+			var dmg_multiplier = 1
+			if "blast" in weapon.get("keywords", []) and defender.is_swarm:
+				dmg_multiplier = 2
+				result["log"].append("Blast weapon deals extra damage to swarm!")
+				
+			var total_dmg = unsaved_wounds * weapon["dmg"] * dmg_multiplier
 			defender.take_damage(total_dmg)
 			result["damage"] = total_dmg
 			result["log"].append("%s took %d damage!" % [defender.unit_name, total_dmg])

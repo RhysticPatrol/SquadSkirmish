@@ -13,7 +13,7 @@ static func process_turn(main_scene: Main):
 				_process_movement_activation(unit, main_scene)
 				activated = true
 				break
-			elif TurnManager.current_phase == TurnManager.Phase.ACTION and not unit.has_acted:
+			elif TurnManager.current_phase == TurnManager.Phase.COMBAT and not unit.has_acted:
 				_process_action_activation(unit, main_scene)
 				activated = true
 				break

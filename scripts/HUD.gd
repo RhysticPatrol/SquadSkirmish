@@ -91,6 +91,8 @@ func update_selection(unit: Unit):
 func _update_spells(unit: Unit):
 	spell_dropdown.clear()
 	var has_spells = false
+	var has_combat_spells = false
+	var has_command_actions = false
 	
 	# Determine spells based on stats
 	for spell_id in SpellsDatabase.SPELLS.keys():
@@ -100,17 +102,26 @@ func _update_spells(unit: Unit):
 			spell_dropdown.add_item(spell["name"])
 			spell_dropdown.set_item_metadata(spell_dropdown.item_count - 1, spell_id)
 			has_spells = true
+			has_combat_spells = true
 		elif req_stat == "brains" and unit.brains >= 1:
 			spell_dropdown.add_item(spell["name"])
 			spell_dropdown.set_item_metadata(spell_dropdown.item_count - 1, spell_id)
 			has_spells = true
+			has_combat_spells = true
+		elif req_stat == "commander" and unit.team == Unit.Team.PLAYER and unit.unit_name == "Commander" and not TurnManager.commander_action_used:
+			spell_dropdown.add_item(spell["name"])
+			spell_dropdown.set_item_metadata(spell_dropdown.item_count - 1, spell_id)
+			has_spells = true
+			has_command_actions = true
 			
-	if has_spells and TurnManager.current_phase == TurnManager.Phase.ACTION and unit.team == TurnManager.current_team and not unit.has_acted:
-		spell_dropdown.show()
-		cast_button.show()
-	else:
-		spell_dropdown.hide()
-		cast_button.hide()
+	if has_spells and TurnManager.current_team == Unit.Team.PLAYER and not unit.has_acted:
+		if TurnManager.current_phase == TurnManager.Phase.COMBAT or has_command_actions:
+			spell_dropdown.show()
+			cast_button.show()
+			return
+			
+	spell_dropdown.hide()
+	cast_button.hide()
 
 func show_message(msg: String):
 	print(msg)

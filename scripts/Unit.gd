@@ -96,6 +96,16 @@ func _draw():
 	if is_swarm:
 		color = Color.DARK_RED
 		
+	# Grey out if exhausted for the current phase
+	var is_exhausted = false
+	if TurnManager.current_phase == TurnManager.Phase.MOVEMENT and has_moved:
+		is_exhausted = true
+	elif TurnManager.current_phase == TurnManager.Phase.COMBAT and has_acted:
+		is_exhausted = true
+		
+	if is_exhausted:
+		color = Color.GRAY
+		
 	if team == Team.PLAYER:
 		draw_circle(center, radius, color)
 	else:
@@ -138,6 +148,21 @@ func get_total_save() -> int:
 func set_grid_position(pos: Vector2i):
 	grid_position = pos
 	position = Vector2(pos.x * cell_size, pos.y * cell_size)
+
+func get_movement_range() -> int:
+	var rng = speed + 3 # base move range derived from speed
+	# Check for scouting keyword
+	var has_scouting = false
+	for slot in gear.values():
+		var item = StatsDatabase.get_gear(slot)
+		if "scouting" in item.get("keywords", []):
+			has_scouting = true
+			break
+			
+	if has_scouting and TurnManager.current_round == 1:
+		rng += 2
+		
+	return rng
 
 func reset_turn():
 	has_moved = false

@@ -36,6 +36,15 @@ const SPELLS = {
 		"requires": "spirit",
 		"cost": 1,
 		"desc": "Grants 1 temporary HP to target friendly unit."
+	},
+	"tactical_advance": {
+		"name": "Tactical Advance",
+		"type": "buff_speed",
+		"value": 1,
+		"range": 12,
+		"requires": "commander",
+		"cost": 0,
+		"desc": "Boosts movement speed by 1 for the round."
 	}
 }
 

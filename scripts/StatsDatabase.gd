@@ -19,6 +19,7 @@ const GEAR = {
 		"type": "weapon",
 		"str": 8, "atk": 1, "acc": 4, "rng": 12, "dmg": 1,
 		"effect": "pierce",
+		"keywords": ["blast"],
 		"stats": {}
 	},
 	"chainsword": {
@@ -65,6 +66,7 @@ const GEAR = {
 		"slot": "overwear",
 		"type": "armor",
 		"save": 5,
+		"keywords": ["scouting"],
 		"stats": { "speed": 2 }
 	},
 	
