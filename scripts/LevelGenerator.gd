@@ -11,6 +11,15 @@ var turn_manager: TurnManager
 
 func _ready():
 	turn_manager = get_node_or_null("/root/TurnManager")
+	
+	# Create floor background
+	var floor_rect = TextureRect.new()
+	floor_rect.texture = preload("res://steelfloor.jpg")
+	floor_rect.stretch_mode = TextureRect.STRETCH_TILE
+	floor_rect.size = Vector2(grid_width * cell_size, grid_height * cell_size)
+	floor_rect.z_index = -10 # ensure it's behind everything
+	add_child(floor_rect)
+	
 	generate_map()
 	spawn_units()
 	if turn_manager:
@@ -42,18 +51,21 @@ func generate_map():
 		turn_manager.objective_pos = Vector2i(15, 30)
 		
 	# Visualization
+	var half_cover_tex = preload("res://crate.png")
+	var full_cover_tex = preload("res://brickwall.jpeg")
+	
 	for x in range(grid_width):
 		for y in range(grid_height):
 			var tile_type = grid_data[x][y]
 			if tile_type > 0:
 				var cover_sprite = Sprite2D.new()
-				var tex = ImageTexture.create_from_image(Image.create(cell_size, cell_size, false, Image.FORMAT_RGBA8))
-				var img = tex.get_image()
-				if tile_type == 1:
-					img.fill(Color.BLUE) # Half cover
-				else:
-					img.fill(Color.BLACK) # Full cover
-				cover_sprite.texture = ImageTexture.create_from_image(img)
+				var tex = half_cover_tex if tile_type == 1 else full_cover_tex
+				cover_sprite.texture = tex
+				
+				# Scale sprite to exactly cell_size
+				var tex_size = tex.get_size()
+				cover_sprite.scale = Vector2(cell_size / tex_size.x, cell_size / tex_size.y)
+				
 				cover_sprite.position = Vector2(x * cell_size + cell_size/2.0, y * cell_size + cell_size/2.0)
 				add_child(cover_sprite)
 
