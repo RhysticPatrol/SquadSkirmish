@@ -11,6 +11,7 @@ var team: Team = Team.PLAYER
 var grid_position: Vector2i = Vector2i.ZERO
 var tile_size: int = 1 # 1x1 for civilian, 2x2 for marine, 3x3 for terminator
 var is_swarm: bool = false # Acts as multiple models
+var is_main: bool = false
 
 # Base Stats
 var hp: int = 1
@@ -33,10 +34,11 @@ var reserve_cooldown: int = 0 # If deployed from reserve or sprinting
 signal unit_died(unit)
 signal stats_changed(unit)
 
-func initialize_with_gear(u_name: String, u_team: Team, t_size: int, is_main: bool, class_id: String, gear_dict: Dictionary):
+func initialize_with_gear(u_name: String, u_team: Team, t_size: int, is_main_arg: bool, class_id: String, gear_dict: Dictionary):
 	unit_name = u_name
 	team = u_team
 	tile_size = t_size
+	is_main = is_main_arg
 	gear = gear_dict.duplicate(true)
 	
 	var base_brawn = 0
@@ -107,15 +109,19 @@ func _draw():
 		color = Color.GRAY
 		
 	if team == Team.PLAYER:
-		draw_circle(center, radius, color)
+		var tex = preload("res://mc.jpg") if is_main else preload("res://squadmate.jpg")
+		var target_rect = Rect2(center.x - radius, center.y - radius, radius * 2.0, radius * 2.0)
+		# Tint grey if exhausted, otherwise white to show full texture color
+		var tint = Color.GRAY if is_exhausted else Color.WHITE
+		draw_texture_rect(tex, target_rect, false, tint)
 	else:
 		var p1 = center + Vector2(0, -radius)
 		var p2 = center + Vector2(-radius, radius * 0.8)
 		var p3 = center + Vector2(radius, radius * 0.8)
 		draw_polygon(PackedVector2Array([p1, p2, p3]), PackedColorArray([color]))
 		
-	# Draw class initial
-	if gear.has("_class_initial"):
+	# Draw class initial for enemies (players have pictures)
+	if team == Team.ENEMY and gear.has("_class_initial"):
 		var f = ThemeDB.fallback_font
 		var size = int(radius)
 		var initial = gear["_class_initial"]

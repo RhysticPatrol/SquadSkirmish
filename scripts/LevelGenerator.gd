@@ -11,6 +11,9 @@ var turn_manager: TurnManager
 
 func _ready():
 	turn_manager = get_node_or_null("/root/TurnManager")
+	if turn_manager:
+		turn_manager.round_started.connect(_on_round_started)
+		
 	
 	# Create floor background
 	var floor_rect = TextureRect.new()
@@ -36,9 +39,9 @@ func generate_map():
 	for x in range(grid_width):
 		for y in range(15, 45):
 			var roll = randf()
-			if roll < 0.03:
+			if roll < 0.01:
 				grid_data[x][y] = 2 # Full cover
-			elif roll < 0.08:
+			elif roll < 0.03:
 				grid_data[x][y] = 1 # Half cover
 
 	# Ensure objective area is clear (14, 29) to (16, 31)
@@ -81,9 +84,26 @@ func spawn_units():
 	]
 	
 	for i in range(PlayerData.squad.size()):
-		if i >= deploy_positions.size(): break
+		if i >= 3: break # Only spawn first 3
 		var unit_data = PlayerData.squad[i]
 		spawn_unit_from_data(unit_data, Unit.Team.PLAYER, deploy_positions[i])
+
+func _on_round_started(round_number: int):
+	if round_number == 5:
+		var deploy_positions = [
+			Vector2i(15, 55),
+			Vector2i(13, 56),
+			Vector2i(17, 56),
+			Vector2i(14, 57),
+			Vector2i(16, 57)
+		]
+		for i in range(3, PlayerData.squad.size()):
+			if i >= deploy_positions.size(): break
+			var unit_data = PlayerData.squad[i]
+			var unit = spawn_unit_from_data(unit_data, Unit.Team.PLAYER, deploy_positions[i])
+			if get_node_or_null("/root/HUD"):
+				get_node("/root/HUD").show_message("Reinforcements have arrived!")
+			unit.queue_redraw()
 
 	# Spawn Enemy Units (Necrons)
 	var e_overlord = {

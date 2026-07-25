@@ -4,6 +4,7 @@ signal turn_changed(team)
 signal round_changed(round_number)
 signal game_over(player_score, enemy_score)
 signal phase_changed(phase_name)
+signal round_started(round_number)
 
 enum Phase { MOVEMENT, COMBAT }
 
@@ -56,7 +57,7 @@ func _start_round():
 	for unit in active_units:
 		unit.reset_turn()
 		
-	emit_signal("round_changed", current_round)
+	emit_signal("round_started", current_round)
 	emit_signal("phase_changed", "MOVEMENT")
 	emit_signal("turn_changed", current_team)
 
